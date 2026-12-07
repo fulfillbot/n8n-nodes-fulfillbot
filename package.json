@@ -1,0 +1,58 @@
+{
+	"name": "n8n-nodes-fulfillbot",
+	"version": "0.1.0",
+	"description": "n8n nodes for Fulfillbot: source products from China, create dropship orders, ship stock and react to order, shipment and quote updates",
+	"license": "MIT",
+	"homepage": "https://docs.fulfillbot.com/developers/n8n",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"fulfillbot",
+		"dropshipping",
+		"fulfillment",
+		"sourcing"
+	],
+	"author": {
+		"name": "Fulfillbot",
+		"email": "wong@fulfillbot.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/fulfillbot/n8n-nodes-fulfillbot.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "vitest run",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/FulfillbotApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Fulfillbot/Fulfillbot.node.js",
+			"dist/nodes/FulfillbotTrigger/FulfillbotTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "1.4.4",
+		"eslint": "9.32.0",
+		"prettier": "3.6.2",
+		"release-it": "^21.1.0",
+		"typescript": "5.9.2",
+		"vitest": "5.0.1"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
