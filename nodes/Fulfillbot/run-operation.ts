@@ -6,7 +6,7 @@ import { InputError, type Read } from './items';
 import { type Input, OPERATIONS, type OperationSpec } from './operations';
 
 export const CHARGES_NOT_CONFIRMED =
-	'This step can use your wallet balance. Read the note in the node and turn on "I Understand the Charges" to run it.';
+	'This step can use your wallet balance. Read the description of "I Understand the Charges" in the node and turn it on to run the step.';
 
 /** Read unresolved: only the switch in the node counts, never an expression or a value an AI filled in. */
 function chargesConfirmed(context: IExecuteFunctions, itemIndex: number): boolean {

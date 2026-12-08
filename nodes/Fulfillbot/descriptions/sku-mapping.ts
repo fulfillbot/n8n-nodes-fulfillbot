@@ -1,5 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { chargeFields, idempotencyField, idField, operationField, show } from './common';
+import { chargesField, optionsField, idField, operationField, show } from './common';
 
 const CREATE = show('skuMapping', ['create']);
 
@@ -27,14 +27,19 @@ export const skuMappingDescription: INodeProperties[] = [
 		description: 'The SKU as it appears on your orders',
 	},
 	idField('skuMapping', ['create'], 'Product', 'productId', 'searchProducts'),
-	{
-		displayName: 'Move If Already Mapped',
-		name: 'move',
-		type: 'boolean',
-		default: false,
-		displayOptions: CREATE,
-		description: 'Whether to move the SKU to this product when it is already mapped to another one',
-	},
-	...chargeFields('skuMapping', ['create']),
-	idempotencyField('skuMapping', ['create']),
+	chargesField('skuMapping', ['create']),
+	optionsField(
+		'skuMapping',
+		['create'],
+		[
+			{
+				displayName: 'Move If Already Mapped',
+				name: 'move',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether to move the SKU to this product when it is already mapped to another one',
+			},
+		],
+	),
 ];

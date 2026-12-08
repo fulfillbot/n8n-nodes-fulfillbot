@@ -274,7 +274,7 @@ describe('shipment: create', () => {
 				resource: 'shipment',
 				operation: 'create',
 				countryCode: 'US',
-				transportMode: 'SEA',
+				additionalFields: { transportMode: 'SEA' },
 				itemsInput: 'fields',
 				items: { item: [{ productId: 'p1', qty: 5 }] },
 				...parameters,
@@ -309,6 +309,12 @@ describe('shipment: create', () => {
 			fbaWarehouseCode: 'ONT8',
 			lines: [{ productId: 'p1', qty: 5 }],
 		});
+		// The API needs a transport mode, so one that isn't chosen is air
+		for (const additionalFields of [{}, { transportMode: '' }, { transportMode: undefined }]) {
+			expect(await run({ kind: 'FBA', fbaWarehouseCode: 'ONT8', additionalFields })).toMatchObject({
+				transportMode: 'AIR',
+			});
+		}
 	});
 });
 

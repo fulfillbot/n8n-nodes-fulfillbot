@@ -2,7 +2,7 @@ import type { INodeProperties } from 'n8n-workflow';
 import {
 	countryField,
 	idField,
-	idempotencyField,
+	optionsField,
 	itemFields,
 	listFields,
 	operationField,
@@ -123,5 +123,5 @@ export const requestDescription: INodeProperties[] = [
 		displayOptions: show('request', ['createReorder']),
 		options: [note],
 	},
-	idempotencyField('request', ['createReorder', 'createSourcing']),
+	optionsField('request', ['createReorder', 'createSourcing']),
 ];

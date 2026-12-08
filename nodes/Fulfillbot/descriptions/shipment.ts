@@ -2,7 +2,7 @@ import type { INodeProperties } from 'n8n-workflow';
 import {
 	countryField,
 	idField,
-	idempotencyField,
+	optionsField,
 	itemFields,
 	listFields,
 	operationField,
@@ -118,20 +118,6 @@ export const shipmentDescription: INodeProperties[] = [
 		required: true,
 		displayOptions: { show: { resource: ['shipment'], operation: ['create'], kind: ['FBA'] } },
 	},
-	{
-		displayName: 'Transport Mode',
-		name: 'transportMode',
-		type: 'options',
-		default: 'AIR',
-		displayOptions: show('shipment', ['create']),
-		options: [
-			{ name: 'Air', value: 'AIR' },
-			{ name: 'Express', value: 'EXPRESS' },
-			{ name: 'Sea', value: 'SEA' },
-			{ name: 'Truck', value: 'TRUCK' },
-		],
-		description: 'We choose the channel. To choose it yourself, add Shipping Channel ID below.',
-	},
 	...itemFields('shipment', ['create', 'estimate'], [productIdValue, qtyValue], {
 		jsonExample: '[{"productId": "cm3p4r0d0001xyz7k2m9q8w1", "qty": 1}]',
 	}),
@@ -152,7 +138,21 @@ export const shipmentDescription: INodeProperties[] = [
 				'channelId',
 				'A channelId from the Estimate operation. It decides the transport mode.',
 			),
+			{
+				displayName: 'Transport Mode',
+				name: 'transportMode',
+				type: 'options',
+				default: 'AIR',
+				options: [
+					{ name: 'Air', value: 'AIR' },
+					{ name: 'Express', value: 'EXPRESS' },
+					{ name: 'Sea', value: 'SEA' },
+					{ name: 'Truck', value: 'TRUCK' },
+				],
+				description:
+					'How we ship the goods. Air is used when you do not set this. We choose the channel; to choose it yourself, add Shipping Channel ID.',
+			},
 		],
 	},
-	idempotencyField('shipment', ['cancel', 'confirm', 'create']),
+	optionsField('shipment', ['cancel', 'confirm', 'create']),
 ];

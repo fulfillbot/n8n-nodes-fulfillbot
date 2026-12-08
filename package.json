@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-fulfillbot",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "n8n nodes for Fulfillbot: source products from China, create dropship orders, ship stock and react to order, shipment and quote updates",
 	"license": "MIT",
 	"homepage": "https://docs.fulfillbot.com/developers/n8n",

@@ -7,7 +7,7 @@ import { type FakeResponse, fakeContext, ok } from './fake-context';
 const URL_ = 'https://n8n.example.com/webhook/abc';
 const trigger = new FulfillbotTrigger();
 const { checkExists, create, delete: remove } = trigger.webhookMethods.default;
-const PARAMETERS = { events: ['order.status_changed'], fetchRecord: true };
+const PARAMETERS = { events: ['order.status_changed'] };
 
 const hook = (
 	respond: (request: IHttpRequestOptions) => FakeResponse,
@@ -234,7 +234,7 @@ describe('webhook', () => {
 
 	it('can skip fetching the record', async () => {
 		const { result, requests } = receive(EVENT, {
-			parameters: { ...PARAMETERS, fetchRecord: false },
+			parameters: { ...PARAMETERS, options: { fetchRecord: false } },
 		});
 		expect((await result).workflowData?.[0][0].json).not.toHaveProperty('record');
 		expect(requests).toEqual([]);

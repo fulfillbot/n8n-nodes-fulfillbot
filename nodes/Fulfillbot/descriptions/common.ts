@@ -140,30 +140,25 @@ export const countryField = (resource: string, operation: string[]): INodeProper
 	description: 'Two-letter code of the destination country',
 });
 
-export function chargeFields(resource: string, operation: string[]): INodeProperties[] {
-	return [
-		{
-			displayName:
-				'This can use your wallet balance. When an order has no problems, we reserve its stock and hold the estimated shipping and handling fee. When our warehouse weighs the parcel, the fee is charged to your wallet automatically. If auto purchase is on and an order is short of stock, we place and pay for a purchase order automatically, within the limits you set.',
-			name: 'chargesNotice',
-			type: 'notice',
-			default: '',
-			displayOptions: show(resource, operation),
-		},
-		{
-			displayName: 'I Understand the Charges',
-			name: 'chargesConfirmed',
-			type: 'boolean',
-			noDataExpression: true,
-			default: false,
-			displayOptions: show(resource, operation),
-			description:
-				'Whether you agree that orders processed by this step can hold and charge your wallet balance as described above. The step does not run until you turn this on.',
-		},
-	];
+export function chargesField(resource: string, operation: string[]): INodeProperties {
+	return {
+		displayName: 'I Understand the Charges',
+		name: 'chargesConfirmed',
+		type: 'boolean',
+		noDataExpression: true,
+		default: false,
+		displayOptions: show(resource, operation),
+		description:
+			'Whether you agree that this step can use your wallet balance. When an order has no problems, we reserve its stock and hold the estimated shipping and handling fee. When our warehouse weighs the parcel, the fee is charged to your wallet automatically. If auto purchase is on and an order is short of stock, we place and pay for a purchase order automatically, within the limits you set. The step does not run until you turn this on.',
+	};
 }
 
-export function idempotencyField(resource: string, operation: string[]): INodeProperties {
+/** The Options collection: the idempotency key, then what only this operation has. */
+export function optionsField(
+	resource: string,
+	operation: string[],
+	more: INodeProperties[] = [],
+): INodeProperties {
 	return {
 		displayName: 'Options',
 		name: 'options',
@@ -180,6 +175,7 @@ export function idempotencyField(resource: string, operation: string[]): INodePr
 				description:
 					'Fulfillbot does an action only once per key and remembers the result for 24 hours, also when it was an error. Leave empty to use a key that covers automatic retries. Set your own, for example your order number, to also cover running a workflow again by hand.',
 			},
+			...more,
 		],
 	};
 }

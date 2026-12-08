@@ -45,6 +45,8 @@ Good to know:
 - Amounts in the output are whole cents, in fields that end in `Cents`. The only amount you enter is the target price of a sourcing request, in US dollars.
 - **Items** can be filled in by hand or given as JSON when they come from an earlier node. JSON items use the field names of the API, for example `[{"customerSku": "TEE-BLK-M", "qty": 1}]`.
 - **Order → Update** keeps everything you don't change, except the shipping channel: it goes back to your preference for the country unless you set it. Only orders that need attention can be updated or cancelled.
+- **Shipment → Create** ships by air. To change that, add **Transport Mode** or **Shipping Channel ID** under **Additional Fields**.
+- **SKU Mapping → Create** gives an error when the SKU is already mapped to another product. To move it, add **Options → Move If Already Mapped**.
 - **Shipment → Confirm** needs the `version` from **Shipment → Get**.
 - Paying, topping up and accepting quotes aren't possible through the API. Do these in the portal.
 
@@ -66,7 +68,8 @@ n8n subscribes when you activate the workflow and unsubscribes when you deactiva
 
 - Your n8n needs a public `https` address. n8n Cloud has one. On your own server, set `N8N_WEBHOOK_URL` (`WEBHOOK_URL` in older versions).
 - Every request is checked against its signature. Others are refused.
-- Fulfillbot sends only the ID and the new status. With **Fetch Full Record** on, the trigger adds the complete record as `record`. If the record can't be read, `record` is `null` and `recordError` says why.
+- The API key needs **Full access**. With a **Custom** key, tick subscribing to webhook events and viewing the data the events are about.
+- Fulfillbot sends only the ID and the new status, and the trigger adds the complete record as `record`. If the record can't be read, `record` is `null` and `recordError` says why. To get only the ID and the status, add **Options → Fetch Full Record** and turn it off.
 - An event can arrive more than once. Use `eventId` to skip repeats.
 - To try it, select **Listen for test event** in n8n and then **Send test event** on the endpoint's page in the portal, or change something real.
 

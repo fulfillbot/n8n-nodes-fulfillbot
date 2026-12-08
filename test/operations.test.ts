@@ -260,6 +260,7 @@ describe('operation table', () => {
 		).toEqual({
 			kind: 'FBA',
 			countryCode: 'US',
+			transportMode: 'AIR',
 			fbaWarehouseCode: 'ONT8',
 			lines: [{ productId: 'p1', qty: 5 }],
 		});
@@ -281,11 +282,22 @@ describe('operation table', () => {
 					operation: 'create',
 					customerSku: 'A',
 					productId: 'p1',
-					move: true,
+					options: { move: true },
 					chargesConfirmed: true,
 				})
 			).request.body,
 		).toEqual({ customerSku: 'A', productId: 'p1', move: true });
+		expect(
+			(
+				await run({
+					resource: 'skuMapping',
+					operation: 'create',
+					customerSku: 'A',
+					productId: 'p1',
+					chargesConfirmed: true,
+				})
+			).request.body,
+		).toEqual({ customerSku: 'A', productId: 'p1', move: false });
 	});
 
 	it('wallet lists use the limit', async () => {

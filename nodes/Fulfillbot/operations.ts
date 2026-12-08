@@ -94,13 +94,15 @@ function updatedOrderBody({ read, current }: Input): IDataObject {
 
 function shipmentBody({ read }: Input): IDataObject {
 	const kind = read('kind') as string;
+	const { transportMode, ...more } = additional(read);
 	return {
 		...filledIn({
 			kind,
 			countryCode: upper(read('countryCode', '')),
-			transportMode: read('transportMode', '') as string,
+			// The API needs one
+			transportMode: transportMode || 'AIR',
 			...fieldsOf(read, kind === 'FBA' ? ['fbaWarehouseCode'] : ADDRESS_FIELDS),
-			...additional(read),
+			...more,
 		}),
 		lines: requiredItems(read),
 	};
@@ -171,7 +173,7 @@ export const OPERATIONS: Readonly<Record<string, Readonly<Record<string, Operati
 			body: ({ read, readId }) => ({
 				...textValues({ customerSku: read('customerSku', '') as string }),
 				productId: readId('productId'),
-				move: read('move', false) as boolean,
+				move: (read('options', {}) as IDataObject).move ?? false,
 			}),
 		},
 	},

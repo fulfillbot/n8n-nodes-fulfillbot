@@ -1,9 +1,9 @@
 import type { INodeProperties } from 'n8n-workflow';
 import {
-	chargeFields,
+	chargesField,
 	countryField,
 	idField,
-	idempotencyField,
+	optionsField,
 	itemFields,
 	listFields,
 	operationField,
@@ -149,21 +149,14 @@ export const orderDescription: INodeProperties[] = [
 		],
 	},
 	{
-		displayName:
-			"Everything you don't change stays as it is, except the shipping channel: it goes back to your shipping preference for the country unless you set it here.",
-		name: 'updateNotice',
-		type: 'notice',
-		default: '',
-		displayOptions: show('order', ['update']),
-	},
-	{
 		displayName: 'Update Fields',
 		name: 'updateFields',
 		type: 'collection',
 		placeholder: 'Add Field',
 		default: {},
 		displayOptions: show('order', ['update']),
-		description: 'The fields to change. A field you add and leave empty is cleared.',
+		description:
+			"The fields to change. Everything you don't change stays as it is, except the shipping channel: it goes back to your shipping preference for the country unless you set it here. A field you add and leave empty is cleared.",
 		options: [
 			text('Address Line 1', 'address1'),
 			text('Address Line 2', 'address2'),
@@ -185,6 +178,6 @@ export const orderDescription: INodeProperties[] = [
 		...text('Reason', 'reason', 'Why you cancel the order. Optional; our team can see it.'),
 		displayOptions: show('order', ['cancel']),
 	},
-	...chargeFields('order', ['create', 'update']),
-	idempotencyField('order', ['cancel', 'create', 'update']),
+	chargesField('order', ['create', 'update']),
+	optionsField('order', ['cancel', 'create', 'update']),
 ];

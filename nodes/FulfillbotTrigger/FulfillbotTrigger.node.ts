@@ -45,7 +45,7 @@ export class FulfillbotTrigger implements INodeType {
 		properties: [
 			{
 				displayName:
-					'n8n subscribes to these events when you activate the workflow and unsubscribes when you deactivate it. The API key needs "Full access".',
+					'n8n subscribes to these events when you activate the workflow and unsubscribes when you deactivate it.',
 				name: 'notice',
 				type: 'notice',
 				default: '',
@@ -59,12 +59,21 @@ export class FulfillbotTrigger implements INodeType {
 				default: ['order.status_changed'],
 			},
 			{
-				displayName: 'Fetch Full Record',
-				name: 'fetchRecord',
-				type: 'boolean',
-				default: true,
-				description:
-					'Whether to add the complete order, shipment, quote, purchase order or top-up to the output. Fulfillbot only sends its ID and new status.',
+				displayName: 'Options',
+				name: 'options',
+				type: 'collection',
+				placeholder: 'Add option',
+				default: {},
+				options: [
+					{
+						displayName: 'Fetch Full Record',
+						name: 'fetchRecord',
+						type: 'boolean',
+						default: true,
+						description:
+							'Whether to add the complete order, shipment, quote, purchase order or top-up to the output. Fulfillbot only sends its ID and new status, so this is on unless you turn it off here.',
+					},
+				],
 			},
 		],
 	};
@@ -83,8 +92,9 @@ export class FulfillbotTrigger implements INodeType {
 		const event = JSON.parse(rawBody) as FulfillbotEvent;
 		// A test event from the portal is only useful while someone is listening in the editor
 		if (event.type === TEST_EVENT && this.getMode() !== 'manual') return { webhookResponse: 'OK' };
+		const options = this.getNodeParameter('options', {}) as IDataObject;
 		const fetched =
-			this.getNodeParameter('fetchRecord', true) === true
+			(options.fetchRecord ?? true) === true
 				? await fetchRecord(this, event.type, event.data.id)
 				: {};
 		const json: IDataObject = {
