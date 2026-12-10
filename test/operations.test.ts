@@ -25,12 +25,14 @@ const ORDER = {
 	recipientName: 'Ann Lee',
 	address1: '1 Main St',
 	city: 'Austin',
-	province: 'TX',
-	postalCode: '78701',
-	storeOrderNo: '#1001',
 	itemsInput: 'fields',
 	items: { item: [{ customerSku: 'TEE-M', productId: '', title: '', qty: 2 }] },
-	additionalFields: { buyerNote: 'Leave at door' },
+	additionalFields: {
+		buyerNote: 'Leave at door',
+		province: 'TX',
+		postalCode: '78701',
+		storeOrderNo: '#1001',
+	},
 };
 
 describe('operation table', () => {
@@ -270,8 +272,8 @@ describe('operation table', () => {
 					resource: 'shipment',
 					operation: 'estimate',
 					countryCode: 'us',
-					postalCode: '90001',
 					...items,
+					additionalFields: { postalCode: '90001' },
 				})
 			).request.body,
 		).toEqual({ countryCode: 'US', postalCode: '90001', lines: [{ productId: 'p1', qty: 5 }] });
@@ -298,6 +300,15 @@ describe('operation table', () => {
 				})
 			).request.body,
 		).toEqual({ customerSku: 'A', productId: 'p1', move: false });
+	});
+
+	it('order: cancel sends the reason from Additional Fields', async () => {
+		const cancel = { resource: 'order', operation: 'cancel', orderId: 'o1' };
+		expect(
+			(await run({ ...cancel, additionalFields: { reason: 'Customer changed mind' } })).request
+				.body,
+		).toEqual({ reason: 'Customer changed mind' });
+		expect((await run(cancel)).request.body).toEqual({});
 	});
 
 	it('wallet lists use the limit', async () => {

@@ -45,13 +45,14 @@ const additional = (read: Read) => read('additionalFields', {}) as IDataObject;
 const fieldsOf = (read: Read, names: readonly string[]): IDataObject =>
 	Object.fromEntries(names.map((name) => [name, read(name, '')])) as IDataObject;
 
-const ADDRESS_FIELDS = ['recipientName', 'address1', 'city', 'province', 'postalCode'] as const;
+/** The rest of the address is under Additional Fields */
+const ADDRESS_FIELDS = ['recipientName', 'address1', 'city'] as const;
 
 function orderBody({ read }: Input): IDataObject {
 	return {
 		...filledIn({
 			countryCode: upper(read('countryCode', '')),
-			...fieldsOf(read, [...ADDRESS_FIELDS, 'storeOrderNo']),
+			...fieldsOf(read, ADDRESS_FIELDS),
 			...additional(read),
 		}),
 		lines: requiredItems(read),
@@ -94,7 +95,7 @@ function updatedOrderBody({ read, current }: Input): IDataObject {
 
 function shipmentBody({ read }: Input): IDataObject {
 	const kind = read('kind') as string;
-	const { transportMode, ...more } = additional(read);
+	const { transportMode, province, postalCode, ...more } = additional(read);
 	return {
 		...filledIn({
 			kind,
@@ -102,6 +103,7 @@ function shipmentBody({ read }: Input): IDataObject {
 			// The API needs one
 			transportMode: transportMode || 'AIR',
 			...fieldsOf(read, kind === 'FBA' ? ['fbaWarehouseCode'] : ADDRESS_FIELDS),
+			...(kind === 'FBA' ? {} : { province, postalCode }),
 			...more,
 		}),
 		lines: requiredItems(read),
@@ -199,7 +201,7 @@ export const OPERATIONS: Readonly<Record<string, Readonly<Record<string, Operati
 			path: '/orders/{id}/cancel',
 			idParameter: 'orderId',
 			idempotent: true,
-			body: ({ read }) => textValues({ reason: read('reason', '') as string }),
+			body: ({ read }) => filledIn({ reason: additional(read).reason }),
 		},
 	},
 	purchaseOrder: {
@@ -215,7 +217,7 @@ export const OPERATIONS: Readonly<Record<string, Readonly<Record<string, Operati
 			body: ({ read }) => ({
 				...filledIn({
 					countryCode: upper(read('countryCode', '')),
-					postalCode: read('postalCode', '') as string,
+					postalCode: additional(read).postalCode,
 				}),
 				lines: requiredItems(read),
 			}),

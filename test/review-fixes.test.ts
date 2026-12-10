@@ -124,11 +124,13 @@ describe('values from earlier nodes', () => {
 	it('numbers become text, text quantities become numbers, null counts as empty', async () => {
 		const body = await bodyOf({
 			...CREATE,
-			postalCode: 78701,
-			storeOrderNo: 1001,
-			province: null,
 			items: { item: [{ customerSku: 12345, qty: '2', title: null }] },
-			additionalFields: { recipientPhone: 15125550100 },
+			additionalFields: {
+				postalCode: 78701,
+				storeOrderNo: 1001,
+				province: null,
+				recipientPhone: 15125550100,
+			},
 		});
 		expect(body).toMatchObject({
 			postalCode: '78701',
@@ -288,8 +290,7 @@ describe('shipment: create', () => {
 				recipientName: 'Ann',
 				address1: '1 Main St',
 				city: 'Austin',
-				province: 'TX',
-				postalCode: 78701,
+				additionalFields: { transportMode: 'SEA', province: 'TX', postalCode: 78701 },
 			}),
 		).toEqual({
 			kind: 'WHOLESALE',
@@ -302,7 +303,14 @@ describe('shipment: create', () => {
 			postalCode: '78701',
 			lines: [{ productId: 'p1', qty: 5 }],
 		});
-		expect(await run({ kind: 'FBA', fbaWarehouseCode: 'ONT8' })).toEqual({
+		// An address you filled in before you switched to FBA is not sent
+		expect(
+			await run({
+				kind: 'FBA',
+				fbaWarehouseCode: 'ONT8',
+				additionalFields: { transportMode: 'SEA', province: 'TX', postalCode: '78701' },
+			}),
+		).toEqual({
 			kind: 'FBA',
 			countryCode: 'US',
 			transportMode: 'SEA',

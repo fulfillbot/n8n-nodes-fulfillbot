@@ -88,7 +88,7 @@ Sourcing and reorder requests, estimates and previews never charge your wallet.
 ## Retries and limits
 
 - With **Retry On Fail**, n8n can repeat a step that failed halfway. The node marks every attempt, so an order, shipment or request is created only once.
-- Running a workflow again by hand is a new attempt. Fill in **Store Order Number**, which must be unique, or set your own **Idempotency Key** under **Options**. Fulfillbot remembers the result for a key for 24 hours, also when it was an error.
+- Running a workflow again by hand is a new attempt. Add **Store Order Number** under **Additional Fields**; it must be unique among your orders. Or set your own **Idempotency Key** under **Options**. Fulfillbot remembers the result for a key for 24 hours, also when it was an error.
 - The API limits how many requests you can send per minute. The node waits and continues by itself, so long lists take a while. It doesn't wait for the daily limit, or when an AI agent calls it.
 - If you let a workflow continue when a step fails, the failed item has `error.message`, `error.code` and `error.description`. The [error codes](https://docs.fulfillbot.com/developers/errors) don't change, so use `{{ $json.error.code }}` in conditions.
 

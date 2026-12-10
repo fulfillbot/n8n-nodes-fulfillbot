@@ -35,6 +35,7 @@ const ITEM_VALUES: INodeProperties[] = [
 ];
 const bodyText = (displayName: string, name: string, description?: string): INodeProperties => ({
 	...text(displayName, name, description),
+	required: true,
 	displayOptions: show('order', WITH_BODY),
 });
 
@@ -117,16 +118,10 @@ export const orderDescription: INodeProperties[] = [
 		],
 	},
 	countryField('order', WITH_BODY),
+	// Without these three we can't ship the order: it would wait as "needs attention"
 	bodyText('Recipient Name', 'recipientName'),
 	bodyText('Address Line 1', 'address1'),
 	bodyText('City', 'city'),
-	bodyText('State or Province', 'province'),
-	bodyText('Postal Code', 'postalCode'),
-	bodyText(
-		'Store Order Number',
-		'storeOrderNo',
-		'Your order number. It must be unique among your orders, so it also stops the same order from being created twice. Leave empty to use ours.',
-	),
 	...itemFields('order', WITH_BODY, ITEM_VALUES, { jsonExample: JSON_EXAMPLE }),
 	{
 		displayName: 'Additional Fields',
@@ -138,13 +133,16 @@ export const orderDescription: INodeProperties[] = [
 		options: [
 			text('Address Line 2', 'address2'),
 			text('Buyer Note', 'buyerNote'),
+			text('Postal Code', 'postalCode'),
 			text('Recipient Company', 'recipientCompany'),
 			text('Recipient Email', 'recipientEmail'),
 			text('Recipient Phone', 'recipientPhone'),
+			text('Shipping Channel ID', 'channelId', CHANNEL_HELP),
+			text('State or Province', 'province'),
 			text(
-				'Shipping Channel ID',
-				'channelId',
-				'A channelId from the Preview operation. Leave empty to use your shipping preference for the country.',
+				'Store Order Number',
+				'storeOrderNo',
+				'Your order number. It must be unique among your orders, so it also stops the same order from being created twice. Leave empty to use ours.',
 			),
 		],
 	},
@@ -175,8 +173,13 @@ export const orderDescription: INodeProperties[] = [
 	},
 	...itemFields('order', ['update'], ITEM_VALUES, { jsonExample: JSON_EXAMPLE, optional: true }),
 	{
-		...text('Reason', 'reason', 'Why you cancel the order. Optional; our team can see it.'),
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
 		displayOptions: show('order', ['cancel']),
+		options: [text('Reason', 'reason', 'Why you cancel the order. Our team can see it.')],
 	},
 	chargesField('order', ['create', 'update']),
 	optionsField('order', ['cancel', 'create', 'update']),

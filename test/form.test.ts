@@ -33,6 +33,45 @@ describe('form', () => {
 		expect(collection(trigger, 'options')).toEqual(['fetchRecord']);
 	});
 
+	it('shows a text field at the top level only when it is required', () => {
+		const choices = new Set([
+			'collection',
+			'fixedCollection',
+			'notice',
+			'resourceLocator',
+			'options',
+			'multiOptions',
+			'boolean',
+			'json',
+		]);
+		const optional = [...action, ...trigger]
+			.filter((property) => property.required !== true && !choices.has(property.type))
+			.map((property) => property.name);
+		expect(optional.filter((name) => name !== 'limit')).toEqual([]);
+	});
+
+	it('orders need a recipient, an address and a city; the rest is under Additional Fields', () => {
+		for (const operation of ['create', 'preview']) {
+			const fields = action.filter(shownFor('order', operation));
+			const required = fields
+				.filter((property) => property.required === true)
+				.map((property) => property.name);
+			expect(required).toEqual(
+				expect.arrayContaining(['countryCode', 'recipientName', 'address1', 'city']),
+			);
+			expect(collection(fields, 'additionalFields')).toEqual(
+				expect.arrayContaining(['postalCode', 'province', 'storeOrderNo']),
+			);
+		}
+		expect(collection(action, 'additionalFields', shownFor('shipment', 'create'))).toEqual(
+			expect.arrayContaining(['postalCode', 'province']),
+		);
+		expect(collection(action, 'additionalFields', shownFor('shipment', 'estimate'))).toEqual([
+			'postalCode',
+		]);
+		expect(collection(action, 'additionalFields', shownFor('order', 'cancel'))).toEqual(['reason']);
+	});
+
 	it('explains things in the fields, not in notices', () => {
 		expect(action.filter((property) => property.type === 'notice')).toEqual([]);
 		expect(

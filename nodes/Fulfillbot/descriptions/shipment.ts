@@ -23,8 +23,6 @@ const ADDRESS_FIELDS: Readonly<Record<string, INodeProperties>> = {
 	recipientName: { ...text('Recipient Name', 'recipientName'), required: true },
 	address1: { ...text('Address Line 1', 'address1'), required: true },
 	city: { ...text('City', 'city'), required: true },
-	province: text('State or Province', 'province'),
-	postalCode: text('Postal Code', 'postalCode'),
 };
 
 export const shipmentDescription: INodeProperties[] = [
@@ -95,15 +93,7 @@ export const shipmentDescription: INodeProperties[] = [
 		],
 	},
 	countryField('shipment', ['create', 'estimate']),
-	{
-		...text(
-			'Postal Code',
-			'postalCode',
-			'Some countries are priced by postal code. Without it you get a price range.',
-		),
-		displayOptions: show('shipment', ['estimate']),
-	},
-	...['recipientName', 'address1', 'city', 'province', 'postalCode'].map((name) => ({
+	...['recipientName', 'address1', 'city'].map((name) => ({
 		...ADDRESS_FIELDS[name],
 		displayOptions: {
 			show: { resource: ['shipment'], operation: ['create'], kind: ['WHOLESALE'] },
@@ -132,12 +122,14 @@ export const shipmentDescription: INodeProperties[] = [
 			text('Address Line 2', 'address2'),
 			text('FBA Shipment ID', 'fbaShipmentId'),
 			text('Note', 'note'),
+			text('Postal Code', 'postalCode', 'For a shipment to an address'),
 			text('Recipient Phone', 'recipientPhone'),
 			text(
 				'Shipping Channel ID',
 				'channelId',
 				'A channelId from the Estimate operation. It decides the transport mode.',
 			),
+			text('State or Province', 'province', 'For a shipment to an address'),
 			{
 				displayName: 'Transport Mode',
 				name: 'transportMode',
@@ -152,6 +144,21 @@ export const shipmentDescription: INodeProperties[] = [
 				description:
 					'How we ship the goods. Air is used when you do not set this. We choose the channel; to choose it yourself, add Shipping Channel ID.',
 			},
+		],
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: show('shipment', ['estimate']),
+		options: [
+			text(
+				'Postal Code',
+				'postalCode',
+				'Some countries are priced by postal code. Without it you get a price range.',
+			),
 		],
 	},
 	optionsField('shipment', ['cancel', 'confirm', 'create']),
